@@ -207,7 +207,10 @@ class PipelineResponse(BaseModel):
 
 
 @app.cls(
-    gpu=["A100-40GB", "A100-80GB"],
+    # A100-40GB (sm_80) and A10G (sm_86) are both Ampere — fully supported by
+    # PyTorch 2.3.1+cu118 and DGL 2.4.0+cu118 compiled wheels.
+    # L4 (sm_89/Ada) carries risk that the DGL cu118 wheel lacks sm_89 kernels.
+    gpu=["A100-40GB", "A10G"],
     volumes={WEIGHTS_PATH: weights_vol},
     timeout=3600,
     image=image,
@@ -486,7 +489,7 @@ class RFantibodyRunner:
         }
 
 
-@app.function(image=image)
+@app.function(image=image, timeout=3600)
 @modal.asgi_app()
 def api():
     from fastapi import FastAPI, HTTPException
